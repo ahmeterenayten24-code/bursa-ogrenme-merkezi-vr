@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bursa Öğrenme Merkezi · Render galerisi</title>
+<meta name="claude:search" content="Bursa Öğrenme Merkezi projesinin render galerisi. Her kadraj gündüz, altın saat, mavi saat, yağmurlu ve gece ışığında görülebilir; Quest gözlüğünde büyük ekranda açılır.">
+<style>
+:root{--bg:#0d1215;--fg:#eef2f4;--mut:#9fb0bb;--card:rgba(13,18,21,.82);--acc:#7fc4d6;color-scheme:dark}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+#stage img{max-width:100%;max-height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none;transition:opacity .25s}
+canvas{position:fixed;inset:0;display:none;pointer-events:none}
+.bar{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#top{top:calc(10px + env(safe-area-inset-top,0px))}
+#bot{bottom:calc(10px + env(safe-area-inset-bottom,0px));justify-content:center}
+button,a.b{font:600 13px system-ui,sans-serif;padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.22);background:rgba(13,18,21,.72);color:var(--fg);cursor:pointer;text-decoration:none;backdrop-filter:blur(6px);min-height:36px}
+a.b{display:inline-flex;align-items:center}
+button.on{background:var(--acc);color:#0d1215;border-color:var(--acc)}
+button:disabled{opacity:.55;background:rgba(13,18,21,.9);color:#6f7d86;cursor:default}
+button:focus-visible,a.b:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#vr{margin-left:auto}
+.t{background:var(--card);padding:8px 14px;border-radius:10px;font-weight:600;font-variant-numeric:tabular-nums}
+.t span{color:var(--mut);font-weight:500}
+.nav{font-size:18px;line-height:1;padding:8px 14px}
+@media(max-width:600px){#top .t{order:3;flex-basis:100%;text-align:center;padding:6px 10px;font-size:13px}button,a.b{padding:7px 10px;font-size:12px}#saat button{padding:7px 8px}#top a.b,#vr{align-self:flex-start}#saat{order:-1;flex-basis:100%}#bot .nav{min-width:64px}}
+#saat{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head><body>
+<div id="stage"><img id="im" alt=""></div>
+<div class="bar" id="top"><a class="b" href="index.html">← Ana sayfa</a><div class="t" id="ct"></div><button id="vr" disabled>VR kontrol ediliyor…</button></div>
+<div class="bar" id="bot"><button class="nav" id="prev" aria-label="Önceki kadraj">‹</button><div id="saat"></div><button class="nav" id="next" aria-label="Sonraki kadraj">›</button></div>
+<script type="module">
+let vrShow=null;
+const V=[{"n": "01_ANA-GIRIS", "t": "Ana giriş · Hat Caddesi", "m": {"G": "render3/01_ANA-GIRIS_G.jpg", "M": "render3/01_ANA-GIRIS_M.jpg", "Y": "render3/01_ANA-GIRIS_Y.jpg", "N": "render3/01_ANA-GIRIS_N.jpg"}}, {"n": "02_CEPHE-KOSE", "t": "Kompozit cephe · köşe", "m": {"G": "render3/02_CEPHE-KOSE_G.jpg", "M": "render3/02_CEPHE-KOSE_M.jpg", "Y": "render3/02_CEPHE-KOSE_Y.jpg", "N": "render3/02_CEPHE-KOSE_N.jpg"}}, {"n": "03_GUNEY-CEPHE", "t": "Güney cephe", "m": {"G": "render3/03_GUNEY-CEPHE_G.jpg", "M": "render3/03_GUNEY-CEPHE_M.jpg", "Y": "render3/03_GUNEY-CEPHE_Y.jpg", "N": "render3/03_GUNEY-CEPHE_N.jpg"}}, {"n": "04_GUNEYBATI", "t": "Güneybatı", "m": {"G": "render3/04_GUNEYBATI_G.jpg", "M": "render3/04_GUNEYBATI_M.jpg", "Y": "render3/04_GUNEYBATI_Y.jpg", "N": "render3/04_GUNEYBATI_N.jpg"}}, {"n": "06_KUZEYBATI-OKUL-MEYDANI", "t": "Kuzeybatı · okul meydanı", "m": {"G": "render3/06_KUZEYBATI-OKUL-MEYDANI_G.jpg", "M": "render3/06_KUZEYBATI-OKUL-MEYDANI_M.jpg", "Y": "render3/06_KUZEYBATI-OKUL-MEYDANI_Y.jpg", "N": "render3/06_KUZEYBATI-OKUL-MEYDANI_N.jpg"}}, {"n": "07_KUZEY", "t": "Kuzey", "m": {"G": "render3/07_KUZEY_G.jpg", "M": "render3/07_KUZEY_M.jpg", "Y": "render3/07_KUZEY_Y.jpg", "N": "render3/07_KUZEY_N.jpg"}}, {"n": "08_KUZEYDOGU", "t": "Kuzeydoğu", "m": {"G": "render3/08_KUZEYDOGU_G.jpg", "M": "render3/08_KUZEYDOGU_M.jpg", "Y": "render3/08_KUZEYDOGU_Y.jpg", "N": "render3/08_KUZEYDOGU_N.jpg"}}, {"n": "09_DOGU", "t": "Doğu geçidi", "m": {"G": "render3/09_DOGU_G.jpg", "M": "render3/09_DOGU_M.jpg", "Y": "render3/09_DOGU_Y.jpg", "N": "render3/09_DOGU_N.jpg"}}, {"n": "10_GUNEYDOGU", "t": "Güneydoğu", "m": {"G": "render3/10_GUNEYDOGU_G.jpg", "M": "render3/10_GUNEYDOGU_M.jpg", "Y": "render3/10_GUNEYDOGU_Y.jpg", "N": "render3/10_GUNEYDOGU_N.jpg"}}, {"n": "11_KUS-GUNEYDOGU", "t": "Kuşbakışı · güneydoğu", "m": {"G": "render3/11_KUS-GUNEYDOGU_G.jpg", "M": "render3/11_KUS-GUNEYDOGU_M.jpg", "Y": "render3/11_KUS-GUNEYDOGU_Y.jpg", "N": "render3/11_KUS-GUNEYDOGU_N.jpg"}}, {"n": "12_KUS-GUNEYBATI", "t": "Kuşbakışı · güneybatı", "m": {"G": "render3/12_KUS-GUNEYBATI_G.jpg", "M": "render3/12_KUS-GUNEYBATI_M.jpg", "Y": "render3/12_KUS-GUNEYBATI_Y.jpg", "N": "render3/12_KUS-GUNEYBATI_N.jpg"}}, {"n": "13_KUS-KUZEYBATI", "t": "Kuşbakışı · kuzeybatı", "m": {"G": "render3/13_KUS-KUZEYBATI_G.jpg", "M": "render3/13_KUS-KUZEYBATI_M.jpg", "Y": "render3/13_KUS-KUZEYBATI_Y.jpg", "N": "render3/13_KUS-KUZEYBATI_N.jpg"}}, {"n": "14_KUS-KUZEYDOGU", "t": "Kuşbakışı · kuzeydoğu", "m": {"G": "render3/14_KUS-KUZEYDOGU_G.jpg", "M": "render3/14_KUS-KUZEYDOGU_M.jpg", "Y": "render3/14_KUS-KUZEYDOGU_Y.jpg", "N": "render3/14_KUS-KUZEYDOGU_N.jpg"}}, {"n": "15_KUS-YUKSEK-GUNEY", "t": "Kuşbakışı · yüksek güney", "m": {"G": "render3/15_KUS-YUKSEK-GUNEY_G.jpg", "M": "render3/15_KUS-YUKSEK-GUNEY_M.jpg", "Y": "render3/15_KUS-YUKSEK-GUNEY_Y.jpg", "N": "render3/15_KUS-YUKSEK-GUNEY_N.jpg"}}, {"n": "16_AVLU-UST", "t": "Avlu · üstten", "m": {"G": "render3/16_AVLU-UST_G.jpg", "M": "render3/16_AVLU-UST_M.jpg", "Y": "render3/16_AVLU-UST_Y.jpg", "N": "render3/16_AVLU-UST_N.jpg"}}, {"n": "A1_AVLU-ICI-BUTUN", "t": "Avlu içi · bütün", "m": {"G": "render3/A1_AVLU-ICI-BUTUN_G.jpg"}}, {"n": "A2_PLATFORM-ASANSOR", "t": "Avlu · platform ve cam asansör", "m": {"G": "render3/A2_PLATFORM-ASANSOR_G.jpg"}}, {"n": "A3_URETIM-HATTI", "t": "Avlu · granülatör ve ekstrüzyon hattı", "m": {"G": "render3/A3_URETIM-HATTI_G.jpg"}}, {"n": "A4_NIR-AYIRMA", "t": "Avlu · NIR ayırma bandı", "m": {"G": "render3/A4_NIR-AYIRMA_G.jpg"}}, {"n": "A5_EKSTRUDER", "t": "Avlu · filament ekstrüderi", "m": {"G": "render3/A5_EKSTRUDER_G.jpg"}}, {"n": "A6_ROBOT-YAZICI", "t": "Avlu · robot kol ve 3B yazıcılar", "m": {"G": "render3/A6_ROBOT-YAZICI_G.jpg"}}];
+const SA=[['G','Gündüz'],['A','Altın saat'],['M','Mavi saat'],['Y','Yağmurlu'],['N','Gece']];
+const SN=Object.fromEntries(SA);
+let cur=0, sk='M';
+const im=document.getElementById('im'), ct=document.getElementById('ct');
+const sb=SA.map(([k,l])=>{const b=document.createElement('button'); b.textContent=l; b.onclick=()=>{sk=k; show(cur);}; document.getElementById('saat').appendChild(b); return [k,b];});
+function pick(v){ if(v.m[sk]) return sk; for(const k of ['M','G','A','N','Y']) if(v.m[k]) return k; }
+const pre={}; function load(s){ if(!pre[s]){pre[s]=new Image(); pre[s].src=s;} }
+function show(i){ cur=(i+V.length)%V.length; const v=V[cur], k=pick(v); im.src=v.m[k]; im.alt=v.t+' · '+SN[k];
+  ct.innerHTML=v.t+' · '+SN[k]+' <span>'+(cur+1)+' / '+V.length+'</span>';
+  sb.forEach(([kk,b])=>{b.disabled=!v.m[kk]; b.classList.toggle('on',kk===k);});
+  const nv=V[(cur+1)%V.length]; load(nv.m[pick(nv)]); if(vrShow) vrShow(); }
+function saat(d){ const v=V[cur], ks=SA.map(s=>s[0]).filter(k=>v.m[k]); let j=ks.indexOf(pick(v)); j=(j+d+ks.length)%ks.length; sk=ks[j]; show(cur); }
+document.getElementById('prev').onclick=()=>show(cur-1); document.getElementById('next').onclick=()=>show(cur+1);
+addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('button,a')) return;
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();show(cur+1);} if(e.key==='ArrowLeft')show(cur-1);
+  if(e.key==='ArrowUp'){e.preventDefault();saat(-1);} if(e.key==='ArrowDown'){e.preventDefault();saat(1);} });
+let sx=null; const st=document.getElementById('stage');
+st.addEventListener('pointerdown',e=>sx=e.clientX); st.addEventListener('pointerup',e=>{if(sx===null)return; const dx=e.clientX-sx; sx=null; if(Math.abs(dx)>40) show(cur+(dx<0?1:-1));});
+{const h=location.hash.slice(1), hk=h.replace(/[0-9]/g,'').toUpperCase(); if(SN[hk]) sk=hk; show(Math.max(0,Math.min(V.length-1,(parseInt(h)||1)-1)));}
+// ---- VR: karanlık sergi odasında 4,2 m pano; sağ kol sağ/sol = kadraj, yukarı/aşağı = saat
+const vb=document.getElementById('vr'); const T3=import('three').catch(()=>null);
+if(!('xr' in navigator)){vb.textContent='Bu tarayıcıda VR yok';}
+else navigator.xr.isSessionSupported('immersive-vr').then(ok=>{vb.disabled=!ok; vb.textContent=ok?'VR’A GİR':'Bu tarayıcıda VR yok';}).catch(()=>vb.textContent='VR izni yok');
+let R=null, sess=null, busy=false;
+async function setup(){
+  const THREE=await T3; if(!THREE) throw new Error('3B kütüphane yüklenemedi');
+  const r=new THREE.WebGLRenderer({antialias:true}); r.outputColorSpace=THREE.SRGBColorSpace; r.xr.enabled=true; r.setPixelRatio(1); r.setSize(innerWidth,innerHeight);
+  r.domElement.style.display='none'; document.body.appendChild(r.domElement);
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b0f12); const cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,100);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(12,64),new THREE.MeshBasicMaterial({color:0x151b1f})); floor.rotation.x=-Math.PI/2; scene.add(floor);
+  const W=4.2,H=W*9/16, Z=-3.4, Y=1.95;
+  const frame=new THREE.Mesh(new THREE.PlaneGeometry(W+.08,H+.08),new THREE.MeshBasicMaterial({color:0x2a3238})); frame.position.set(0,Y,Z-.01); scene.add(frame);
+  const pm=new THREE.MeshBasicMaterial({color:0x1b2227}); const pane=new THREE.Mesh(new THREE.PlaneGeometry(W,H),pm); pane.position.set(0,Y,Z); scene.add(pane);
+  const cc=document.createElement('canvas'); cc.width=1536; cc.height=160; const cx=cc.getContext('2d'); const ctex=new THREE.CanvasTexture(cc); ctex.colorSpace=THREE.SRGBColorSpace;
+  const capm=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.333),new THREE.MeshBasicMaterial({map:ctex,transparent:true})); capm.position.set(0,Y-H/2-.25,Z+.05); scene.add(capm);
+  const tl=new THREE.TextureLoader(); const tc={}; const order=[];
+  const pend={};
+  function tex(src,cb,eb){ if(tc[src]) return cb(tc[src]);
+    if(!pend[src]) pend[src]=new Promise((ok,no)=>tl.load(src,t=>{t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; tc[src]=t; order.push(src);
+      for(let n=order.length;order.length>6&&n>0;n--){const o=order.shift(); const cs=V[cur].m[pick(V[cur])]; if(o!==cs){tc[o]?.dispose(); delete tc[o];} else order.push(o);} delete pend[src]; ok(t);},undefined,e=>{delete pend[src]; no(e);}));
+    pend[src].then(cb,eb); }
+  vrShow=()=>{ if(!sess) return; const v=V[cur], k=pick(v), src=v.m[k];
+    tex(src,t=>{ if(V[cur].m[pick(V[cur])]!==src) return; pm.map=t; pm.color.set(0xffffff); pm.needsUpdate=true; },()=>{ if(V[cur].m[pick(V[cur])]!==src) return; cx.fillStyle='#e8a08a'; cx.font='600 28px system-ui,sans-serif'; cx.fillText('Görsel yüklenemedi',768,150); ctex.needsUpdate=true; });
+    cx.clearRect(0,0,1536,160); cx.fillStyle='rgba(13,18,21,.88)'; cx.fillRect(0,0,1536,160);
+    cx.textAlign='center'; cx.textBaseline='middle'; cx.fillStyle='#eef2f4'; cx.font='600 46px system-ui,sans-serif';
+    cx.fillText(v.t+' · '+SN[k]+'   '+(cur+1)+' / '+V.length,768,52);
+    cx.font='500 30px system-ui,sans-serif'; let x=768-((SA.length-1)*260)/2;
+    for(const [kk,l] of SA){ cx.fillStyle=kk===k?'#7fc4d6':(v.m[kk]?'#9fb0bb':'#3d4a52'); cx.fillText(l,x,118); x+=260; }
+    ctex.needsUpdate=true; };
+  const latch=new WeakMap();
+  r.setAnimationLoop(()=>{ if(!sess) return;
+    for(const s of sess.inputSources){ const g=s.gamepad; if(!g) continue; const x=g.axes[2]??g.axes[0]??0, y=g.axes[3]??g.axes[1]??0;
+      const b4=!!(g.buttons[4]&&g.buttons[4].pressed), b5=!!(g.buttons[5]&&g.buttons[5].pressed);
+      const idle=Math.abs(x)<.3&&Math.abs(y)<.3&&!b4&&!b5;
+      if(latch.get(s)){ if(idle) latch.set(s,false); continue; }
+      let hit=true;
+      if(x>.7) show(cur+1); else if(x<-.7) show(cur-1); else if(y<-.7) saat(-1); else if(y>.7) saat(1);
+      else if(b4) saat(1); else if(b5) saat(-1); else hit=false;
+      if(hit) latch.set(s,true); }
+    r.render(scene,cam); });
+  return r;
+}
+vb.onclick=async()=>{ if(sess){sess.end();return;} if(busy) return; busy=true;
+  let p=null; try{ p=navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});
+    if(!R) R=await setup(); sess=await p; vrShow&&vrShow();
+    R.xr.setReferenceSpaceType('local-floor'); await R.xr.setSession(sess); R.domElement.style.display='block'; vb.textContent='VR’DAN ÇIK';
+    sess.addEventListener('select',()=>show(cur+1)); sess.addEventListener('squeeze',()=>show(cur-1));
+    sess.addEventListener('end',()=>{sess=null; R.domElement.style.display='none'; vb.textContent='VR’A GİR';});
+  }catch(e){ vb.textContent='VR açılamadı: '+(e.message||e); if(p) p.then(s=>s.end()).catch(()=>{}); sess=null; if(R) R.domElement.style.display='none'; }
+  busy=false; };
+</script>
+</body></html>

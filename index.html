@@ -1,0 +1,100 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="tr"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bursa Öğrenme Merkezi VR</title>
+<meta name="claude:search" content="Bursa Öğrenme Merkezi mimari projesinin sanal gerçeklik sunum sayfası. Ziyaretçi binada serbest yürüyebilir, 360 derece panoramalara bakabilir, gerçek modelden çizilmiş render galerisini gözlükte büyük ekranda görebilir ve video turunu izleyebilir. Quest gözlüğünde WebXR ile açılır.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: one column, a cinematic header still + four entry cards (renders, walk, 360, film), render strip, then the headset steps */
+:root{
+  --bg:#f3f5f6; --fg:#172026; --mut:#5b6a73; --line:#d3dade; --card:#ffffff; --acc:#1f6f86; --accfg:#ffffff;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1519;--fg:#e8eef1;--mut:#97a7b0;--line:#26323a;--card:#151d22;--acc:#7cc3d6;--accfg:#0f1519;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1519;--fg:#e8eef1;--mut:#97a7b0;--line:#26323a;--card:#151d22;--acc:#7cc3d6;--accfg:#0f1519;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px;display:grid;gap:22px}
+.hero{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/7;max-width:100%;background:#9fb3bf}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 20px;background:linear-gradient(transparent,rgba(10,16,20,.78));color:#fff}
+.eyebrow{font:600 11px/1.35 var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+h1{font:800 clamp(24px,4.4vw,44px)/1.05 var(--display);margin:6px 0 0;letter-spacing:-.01em;text-wrap:balance}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.hero{aspect-ratio:16/10}}
+a.entry{display:grid;grid-template-rows:auto 1fr;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none;min-width:0}
+a.entry:hover{border-color:var(--acc)} a.entry:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a.entry img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.ebody{padding:14px 16px 16px;display:grid;gap:6px;align-content:start}
+.ebody h2{font:700 19px/1.2 var(--display);margin:0}
+.ebody p{margin:0;color:var(--mut);font-size:14px}
+.go{justify-self:start;margin-top:6px;background:var(--acc);color:var(--accfg);font:600 14px var(--body);padding:8px 14px;border-radius:8px}
+section.film{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px;min-width:0}
+section.film h2,section.steps h2{font:700 19px/1.2 var(--display);margin:0}
+video{width:100%;max-width:100%;border-radius:8px;background:#000;display:block}
+section.steps{display:grid;gap:10px}
+ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.note{color:var(--mut);font-size:13px}
+.stops{display:flex;flex-wrap:wrap;gap:6px}
+.stops span{font:500 12px var(--body);border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--mut);font-variant-numeric:tabular-nums}
+.gal{display:grid;gap:10px}.gal h2{font:700 19px/1.2 var(--display);margin:0}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.gg a{display:block}.gg figure{margin:0;display:grid;gap:6px;min-width:0}.gg img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block}
+.gg figcaption{font-size:13px;color:var(--mut)}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="hero"><img src="render3/13_KUS-KUZEYBATI_M.jpg" alt="Bursa Öğrenme Merkezi, kuzeybatıdan kuşbakışı, mavi saat">
+    <div class="cap"><div class="eyebrow">MTS 2 · Mimari Tasarım Stüdyosu · Bursa Osmangazi</div><h1>Bursa Öğrenme Merkezi</h1></div></div>
+
+  <div class="grid">
+    <a class="entry" id="e-render" href="galeri.html"><img src="render3/m_01_ANA-GIRIS_M.jpg" alt=""><div class="ebody"><h2>Render galerisi</h2><p>Gerçek ArchiCAD modelinden çizilmiş güncel renderlar. Mavi saatte dış kadrajlar (kompozit antrasit RAL 7016) ve gündüz avlu içi. Gözlükte büyük ekranda: kolu sağa/sola it kadraj, yukarı/aşağı it saat.</p><span class="go">Renderları aç</span></div></a>
+    <a class="entry" id="e-gez" href="gez.html"><img src="img/avlu.jpg" alt=""><div class="ebody"><h2>Binada yürü</h2><p>Gözlükte veya ekranda serbest gezinti. Sol kol yürür, sağ tetik ışınlar, A / X sonraki durak.</p><span class="go">VR gezisini aç</span></div></a>
+    <a class="entry" id="e-360" href="pano.html"><img src="img/hol.jpg" alt=""><div class="ebody"><h2>360° duraklar</h2><p>Altı durakta göz hizasından, gerçek ışıkla çizilmiş tam panorama. Başını çevirerek bak, tetik ile sonraki durağa geç.</p><span class="go">360° aç</span></div></a>
+    <a class="entry" id="e-film" href="#film"><img src="img/giris.jpg" alt=""><div class="ebody"><h2>Video turu</h2><p>Konsept sırasıyla yaklaşık üç dakika: öğren, incele, üret, paylaş.</p><span class="go">Videoya git</span></div></a>
+  </div>
+
+  <p class="note" style="margin:0"><a href="tur.html" style="color:var(--acc);font-weight:600">Rehberli tur →</a> Kendi kendine ilerleyen, anlatımlı gözlük turu.</p>
+
+  <section class="film" id="film"><h2>Video turu</h2>
+    <video id="vid" controls playsinline preload="metadata" poster="img/giris.jpg"></video>
+    <p class="note" id="vnote">Video yükleniyor…</p>
+    <script>
+    (function(){var v=document.getElementById('vid'),n=document.getElementById('vnote');
+      var started=false; function load(){ if(started) return; started=true; n.textContent='Video yükleniyor…';
+      fetch('video.mp4').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
+        v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));n.textContent='Video hazır, oynat düğmesine bas.';
+      }).catch(function(){v.src='video.mp4';n.textContent='';}); }
+      n.textContent='Videoyu yüklemek için dokun.'; v.addEventListener('click',load); v.addEventListener('play',load); n.addEventListener('click',load);
+      if('IntersectionObserver' in window){ new IntersectionObserver(function(e,o){ if(e[0].isIntersecting){ load(); o.disconnect(); } }).observe(v); } })();
+    </script>
+    <div class="stops"><span>Hat Caddesi</span><span>ÖĞREN · Ana giriş</span><span>ÖĞREN · Giriş holü</span><span>İNCELE · Galeri +1,00</span><span>ÜRET · Atölye</span><span>PAYLAŞ · Avlu</span><span>PAYLAŞ · Avlu platformu</span><span>Okul meydanı yönü</span></div></section>
+
+  <section class="gal" id="foto"><h2>Renderlar · en iyi 8</h2>
+    <div class="gg">
+      <figure><a href="galeri.html#1M"><img src="render3/m_01_ANA-GIRIS_M.jpg" alt="Ana giriş · Mavi saat" loading="lazy"></a><figcaption>Ana giriş · Mavi saat</figcaption></figure>
+      <figure><a href="galeri.html#2M"><img src="render3/m_02_CEPHE-KOSE_M.jpg" alt="Kompozit cephe · Mavi saat" loading="lazy"></a><figcaption>Kompozit cephe · Mavi saat</figcaption></figure>
+      <figure><a href="galeri.html#3M"><img src="render3/m_03_GUNEY-CEPHE_M.jpg" alt="Güney cephe · Mavi saat" loading="lazy"></a><figcaption>Güney cephe · Mavi saat</figcaption></figure>
+      <figure><a href="galeri.html#4M"><img src="render3/m_04_GUNEYBATI_M.jpg" alt="Güneybatı · Mavi saat" loading="lazy"></a><figcaption>Güneybatı · Mavi saat</figcaption></figure>
+      <figure><a href="galeri.html#16G"><img src="render3/m_A1_AVLU-ICI-BUTUN_G.jpg" alt="Avlu içi · Gündüz" loading="lazy"></a><figcaption>Avlu içi · Gündüz</figcaption></figure>
+      <figure><a href="galeri.html#18G"><img src="render3/m_A3_URETIM-HATTI_G.jpg" alt="Avlu · üretim hattı" loading="lazy"></a><figcaption>Avlu · üretim hattı</figcaption></figure>
+      <figure><a href="galeri.html#21G"><img src="render3/m_A6_ROBOT-YAZICI_G.jpg" alt="Avlu · robot kol" loading="lazy"></a><figcaption>Avlu · robot kol</figcaption></figure>
+      <figure><a href="galeri.html#8M"><img src="render3/m_09_DOGU_M.jpg" alt="Doğu geçidi · Mavi saat" loading="lazy"></a><figcaption>Doğu geçidi · Mavi saat</figcaption></figure>
+    </div>
+    <p class="note" style="margin:0"><a href="galeri.html" style="color:var(--acc);font-weight:600">Tüm kadrajlar (15 dış kadraj mavi saat · 6 avlu içi) →</a></p></section>
+
+  <section class="steps"><h2>Quest 3'te açmak</h2>
+    <ol>
+      <li>Gözlükte <b>Tarayıcı</b>'yı aç, bu sayfanın linkini yaz veya yer imine ekle.</li>
+      <li><b>Render galerisi</b> → <b>VR'a gir</b>: renderlar önünde büyük ekranda. Kol sağ/sol (ya da tetik/kavrama) kadraj, kol yukarı/aşağı (ya da A/B) saat değiştirir.</li>
+      <li><b>Binada yürü</b> → <b>VR'a gir</b>. Başlangıç noktası ana giriş.</li>
+      <li>VR düğmesi çıkmazsa aynı sayfayı <b>360°</b> ile aç; o da çıkmazsa ekranda sürükleyerek gez.</li>
+    </ol>
+    <p class="note" id="mnote">Dış renderlar 17.12 (kompozit ve fuaye taşıyıcıları antrasit RAL 7016), avlu içi 16.12; ana giriş 360° durakları (gündüz, mavi saat) 10.12: ArchiCAD modelinden Blender Cycles ile çizildi. Yürüme modu ArchiCAD modeli 08.12; diğer 360° duraklar ve video 07.12 modelinden.</p>
+  </section>
+</div>
+
+</body></html>
+
+</body></html>

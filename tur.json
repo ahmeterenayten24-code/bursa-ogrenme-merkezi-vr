@@ -1,0 +1,46 @@
+{
+"otomatik": true,
+"ortamSes": 0.6,
+"stops": [
+{
+"bolum": "ÖĞREN",
+"ad": "Hat Caddesi · Ana giriş",
+"cumle": "Sokak binanın içine uzanır: kademeli öğrenme sokağı burada başlar.",
+"gorsel": "pano/P1_giris.jpg",
+"bakis": 0,
+"sure": 32,
+"ortam": "ses/sokak.mp3",
+"ses": "ses/t1.mp3"
+},
+{
+"bolum": "ÖĞREN",
+"ad": "Giriş holü",
+"cumle": "Herkesin uğradığı ilk durak: malzemeyle ve bilgiyle ilk karşılaşma.",
+"gorsel": "pano/P2_hol.jpg",
+"bakis": 0,
+"sure": 32,
+"ortam": "ses/hol.mp3",
+"ses": "ses/t2.mp3"
+},
+{
+"bolum": "İNCELE",
+"ad": "Galeri +1,00",
+"cumle": "Atık malzemenin ne olabileceği burada yakından incelenir.",
+"gorsel": "pano/P3_galeri.jpg",
+"bakis": 0,
+"sure": 32,
+"ortam": "ses/hol.mp3",
+"ses": "ses/t3.mp3"
+},
+{
+"bolum": "PAYLAŞ",
+"ad": "Avlu platformu",
+"cumle": "Yukarıdan bütün yolculuk görünür: öğren, incele, üret, paylaş.",
+"gorsel": "pano/P6_avlu-platform.jpg",
+"bakis": 0,
+"sure": 36,
+"ortam": "ses/avlu.mp3",
+"ses": "ses/t6.mp3"
+}
+]
+}

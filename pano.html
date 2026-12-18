@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bursa Öğrenme Merkezi 360°</title>
+<style>
+:root{--bg:#0f1418;--fg:#eef2f4;--mut:#9fb0bb;--card:rgba(15,20,24,.78);--acc:#7fc4d6;color-scheme:dark}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none}
+[hidden]{display:none!important}
+#ui{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px;align-items:flex-start;pointer-events:none}
+.card{background:var(--card);border-radius:12px;padding:10px 12px;pointer-events:auto;max-width:100%}
+h1{font-size:15px;margin:0 0 6px;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button,a.b{font:600 14px system-ui,sans-serif;padding:9px 13px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(13,18,21,.72);color:var(--fg);cursor:pointer;text-decoration:none}
+button.on{background:var(--acc);color:#0f1418;border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--acc)}
+#vr,#snd{pointer-events:auto}
+#hint{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);text-align:center;color:var(--fg);font-size:12px;pointer-events:none;background:rgba(13,18,21,.65);padding:5px 10px;border-radius:8px;max-width:92vw}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;pointer-events:none}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head><body>
+<div id="ui">
+  <div class="card"><h1>BURSA ÖĞRENME MERKEZİ · 360°</h1>
+    <div class="row" id="stops"></div></div>
+  <div class="row"><button id="vr" disabled>VR kontrol ediliyor…</button><button id="snd">Ses: açık</button><a class="b" href="index.html" style="pointer-events:auto">← Ana sayfa</a></div>
+</div>
+<div id="load">Yükleniyor…</div>
+<div id="hint">Sürükleyerek etrafa bak · gözlükte: VR'a gir, başını çevir, tetik = sonraki, kavrama = önceki durak</div>
+<script type="module">
+import * as THREE from 'three';
+// [ad, görsel, ortam sesi, anlatım]
+const STOPS=[['Ana giriş · gündüz','pano/P1_giris_8k.jpg|pano/P1_giris.jpg','ses/sokak.mp3','ses/t1.mp3'],['Ana giriş · mavi saat','pano/N2_giris-mavi-saat_8k.jpg|pano/N2_giris-mavi-saat.jpg','ses/sokak.mp3',null],['Giriş holü','pano/P2_hol.jpg','ses/hol.mp3','ses/t2.mp3'],['Galeri +1,00','pano/P3_galeri.jpg','ses/hol.mp3','ses/t3.mp3'],['Avlu · açık atölye','pano/A_avlu-acik_8k.jpg|pano/A_avlu-acik.jpg','ses/avlu.mp3',null],['Avlu platformu','pano/P6_avlu-platform.jpg','ses/avlu.mp3','ses/t6.mp3']];
+const r=new THREE.WebGLRenderer({antialias:true}); r.setPixelRatio(Math.min(devicePixelRatio,2)); r.setSize(innerWidth,innerHeight);
+r.outputColorSpace=THREE.SRGBColorSpace; r.xr.enabled=true; document.body.appendChild(r.domElement);
+const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,100);
+const geo=new THREE.SphereGeometry(30,64,32); geo.scale(-1,1,1);
+const mat=new THREE.MeshBasicMaterial({color:0xffffff}); const sph=new THREE.Mesh(geo,mat); scene.add(sph);
+sph.position.y=1.6; sph.rotation.y=-Math.PI/2;
+const tl=new THREE.TextureLoader(); const cache={}, corder=[], pend={}; let cur=0;
+const FAIL8={}; const BIG=r.capabilities.maxTextureSize>=8192; const SRC=i=>{const p=STOPS[i][1].split('|'); return (BIG||p.length<2)?p[0]:p[1];};
+const btns=STOPS.map((s,i)=>{const b=document.createElement('button'); b.textContent=(i+1)+' '+s[0]; b.onclick=()=>go(i); document.getElementById('stops').appendChild(b); return b;});
+function go(i){cur=(i+STOPS.length)%STOPS.length; btns.forEach((b,k)=>b.classList.toggle('on',k===cur)); try{sndStop(cur);}catch(e){}
+  const done=t=>{mat.map=t; mat.needsUpdate=true; document.getElementById('load').hidden=true;};
+  if(cache[cur]){ const j=corder.indexOf(cur); if(j>=0){corder.splice(j,1); corder.push(cur);} return done(cache[cur]); }
+  if(pend[cur]) return;
+  document.getElementById('load').hidden=false; document.getElementById('load').textContent='Yükleniyor…';
+  const want=cur; pend[want]=1; const ok=t=>{ delete pend[want]; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; if(t.image&&t.image.width>4096){ t.generateMipmaps=false; t.minFilter=THREE.LinearFilter; } cache[want]=t; corder.push(want);
+    const lim=(BIG?2:3); for(let n=corder.length;corder.length>lim&&n>0;n--){ const o=corder.shift(); if(o===cur||cache[o]===mat.map){corder.push(o); continue;} cache[o].dispose(); delete cache[o]; }
+    if(want===cur) done(t); };
+  const fail=()=>{ delete pend[want]; if(want===cur) document.getElementById('load').textContent='Görsel yüklenemedi'; };
+  const parts=STOPS[want][1].split('|'); const first=FAIL8[want]?parts[parts.length-1]:SRC(want);
+  tl.load(first,ok,undefined,()=>{ if(parts.length>1&&first!==parts[1]){ FAIL8[want]=1; pend[want]=1; tl.load(parts[1],ok,undefined,fail); } else fail(); });}
+// ses: durağa göre ortam + kısa anlatım
+const AMB=STOPS.map(s=>s[2]);
+const amb=[new Audio(),new Audio()]; amb.forEach(a=>{a.loop=true;a.volume=0;}); let ai=0, ambSrc=null, sOn=true, sStarted=false; const voice=new Audio();
+try{ if(localStorage.getItem('vrSes')==='0') sOn=false; }catch(e){}
+function ramp(a,to,ms){const id=(a._rid=(a._rid||0)+1),from=a.volume,t0=performance.now();(function f(){if(a._rid!==id)return; const k=Math.min(1,(performance.now()-t0)/ms);a.volume=from+(to-from)*k; if(k<1)requestAnimationFrame(f); else if(to===0)a.pause();})();}
+const AV=0.5; let vT=0;
+voice.addEventListener('play',()=>ramp(amb[ai],AV*0.4,400)); voice.addEventListener('ended',()=>ramp(amb[ai],AV,1200));
+function sndStop(i){ if(!sOn||!sStarted) return; const src=AMB[i];
+  if(src!==ambSrc){ const old=amb[ai], nxt=amb[1-ai]; ai=1-ai; ambSrc=src; ramp(old,0,1500); nxt.src=src; nxt.currentTime=0; nxt.play().then(()=>{ if(ambSrc===src&&amb[ai]===nxt) ramp(nxt,voice.paused?AV:AV*0.4,2000); else ramp(nxt,0,300); }).catch(()=>{}); }
+  clearTimeout(vT); voice.pause(); if(amb[ai].src&&!amb[ai].paused) ramp(amb[ai],AV,600); if(!STOPS[i][3]) return; voice.src=STOPS[i][3]; voice.currentTime=0; vT=setTimeout(()=>voice.play().catch(()=>{}),800); }
+function sndStart(){ if(sStarted||!sOn) return; sStarted=true; sndStop(cur); }
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,e=>{ if(e.target&&e.target.id==='snd') return; sndStart(); },{capture:true}));
+const sb=document.getElementById('snd'); const sLab=()=>{sb.textContent='Ses: '+(sOn?'açık':'kapalı'); sb.classList.toggle('on',sOn);}; sLab();
+sb.onclick=e=>{ e.stopPropagation(); sOn=!sOn; try{localStorage.setItem('vrSes',sOn?'1':'0');}catch(e){} sLab();
+  if(!sOn){ clearTimeout(vT); amb.forEach(a=>ramp(a,0,400)); voice.pause(); ambSrc=null; sStarted=false; } else { sStarted=false; sndStart(); } };
+go(0);
+// look (drag)
+let yaw=0,pitch=0,drag=null,auto=true;
+r.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY]; auto=false;});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{if(!drag)return; yaw+=(e.clientX-drag[0])*0.004; pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag[1])*0.004)); drag=[e.clientX,e.clientY];});
+addEventListener('keydown',e=>{const n=+e.key; if(n>=1&&n<=STOPS.length) go(n-1);});
+// VR
+const vb=document.getElementById('vr');
+if('xr' in navigator){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{vb.disabled=!ok; vb.textContent=ok?'VR’A GİR':'Bu tarayıcıda VR yok';}).catch(()=>{vb.textContent='VR izni yok';});} else vb.textContent='Bu tarayıcıda VR yok';
+let sess=null;
+vb.onclick=async()=>{ if(sess){sess.end();return;} sndStart(); try{ sess=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}); r.xr.setReferenceSpaceType('local-floor'); await r.xr.setSession(sess); vb.textContent='VR’DAN ÇIK';
+  sess.addEventListener('select',()=>go(cur+1)); sess.addEventListener('squeeze',()=>go(cur-1)); sess.addEventListener('end',()=>{sess=null; vb.textContent='VR’A GİR';}); }catch(e){vb.textContent='VR açılamadı: '+e.message; try{ await sess?.end(); }catch(_){} sess=null;} };
+r.setAnimationLoop(()=>{ if(!r.xr.isPresenting){ if(auto) yaw+=0.0006; cam.rotation.set(pitch,yaw,0,'YXZ'); cam.position.set(0,1.6,0);} r.render(scene,cam); });
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); r.setSize(innerWidth,innerHeight);});
+</script>
+</body></html>
